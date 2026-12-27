@@ -6,6 +6,23 @@ Check out the [FUTO Keyboard website](https://keyboard.futo.tech/) for downloads
 
 The code is licensed under the [FUTO Source First License 1.1](LICENSE.md).
 
+# Changes from upstream FUTO Keyboard
+## Modern Haptic Feedback
+
+Replaces the legacy Vibrator.vibrate(milliseconds) approach with Android's HapticFeedbackConstants.KEYBOARD_PRESS API (API 27+, falls back to KEYBOARD_TAP on older devices). This uses the same system-tuned, OEM-optimized haptics that Gboard uses — crisp and consistent across devices instead of buzzy timed vibrations. The old vibration mode is still available as a toggle in Settings → Typing → "Use modern haptics."
+
+## AMOLED Dark Default Theme
+
+The default theme is now AMOLED Dark Purple (true black background) with key borders disabled, for a clean look on OLED screens. Users can still change themes and toggle key borders in settings.
+
+## GitHub Actions CI
+
+Every push automatically builds debug and release APKs using the unstable flavor. Artifacts are uploaded with 30-day retention. Builds use the repo's committed shared.keystore with explicit signing credentials so APKs install cleanly over previous builds without signature mismatches.
+
+Notes
+Direct boot was already fully implemented upstream — no changes needed.
+The playstore flavor requires large assets (ML model, emoji translations) that FUTO distributes separately. CI builds the unstable flavor which doesn't depend on those. The keyboard works without them; you just won't get ML-based prediction or non-English emoji name search.
+
 ## Nightly builds
 
 Usually, a build close to the current master is available at [https://dl.keyboard.futo.org/nightly.apk](https://dl.keyboard.futo.org/nightly.apk). Read more about it here: https://docs.keyboard.futo.tech/improvements/nightly
