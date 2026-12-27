@@ -90,6 +90,7 @@ import org.futo.inputmethod.latin.settings.LongPressKey
 import org.futo.inputmethod.latin.settings.LongPressKeyLayoutSetting
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.settings.Settings.PREF_KEYPRESS_SOUND_VOLUME
+import org.futo.inputmethod.latin.settings.Settings.PREF_MODERN_HAPTICS_STRENGTH
 import org.futo.inputmethod.latin.settings.Settings.PREF_VIBRATION_DURATION_SETTINGS
 import org.futo.inputmethod.latin.settings.description
 import org.futo.inputmethod.latin.settings.name
@@ -139,6 +140,11 @@ import kotlin.math.sign
 val vibrationDurationSetting = SettingsKey(
     intPreferencesKey("vibration_duration"),
     -1
+)
+
+val modernHapticsStrengthSetting = SettingsKey(
+    intPreferencesKey("modern_haptics_strength"),
+    0
 )
 
 val keySoundVolumeSetting = SettingsKey(
@@ -925,6 +931,37 @@ val TypingSettingsMenu = UserSettingsMenu(
                     key = Settings.PREF_USE_MODERN_HAPTICS,
                     default = true,
                     subtitle = stringResource(R.string.typing_settings_use_modern_haptics_subtitle),
+                )
+            }
+        ),
+        UserSetting(
+            name = R.string.typing_settings_modern_haptics_strength,
+            visibilityCheck = {
+                LocalSharedPrefsCache.current!!.currSharedPrefs.getBoolean(
+                    Settings.PREF_VIBRATE_ON,
+                    booleanResource(R.bool.config_default_vibration_enabled)
+                ) && LocalSharedPrefsCache.current!!.currSharedPrefs.getBoolean(
+                    Settings.PREF_USE_MODERN_HAPTICS,
+                    true
+                )
+            },
+            component = {
+                val resources = LocalResources.current
+                SyncDataStoreToPreferencesInt(modernHapticsStrengthSetting, PREF_MODERN_HAPTICS_STRENGTH)
+
+                SettingSlider(
+                    title = stringResource(R.string.typing_settings_modern_haptics_strength),
+                    setting = modernHapticsStrengthSetting,
+                    range = 0.0f .. 100.0f,
+                    hardRange = 0.0f .. 100.0f,
+                    transform = { it.roundToInt() },
+                    indicator = {
+                        if(it == 0) {
+                            resources.getString(R.string.typing_settings_modern_haptics_strength_default)
+                        } else {
+                            "$it%"
+                        }
+                    }
                 )
             }
         ),

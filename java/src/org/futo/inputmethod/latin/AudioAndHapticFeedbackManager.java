@@ -19,6 +19,7 @@ package org.futo.inputmethod.latin;
 import android.content.Context;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -116,11 +117,18 @@ public final class AudioAndHapticFeedbackManager {
         // Modern haptics: use the system's tuned keyboard haptics instead of raw vibration.
         // This produces the same crisp, device-optimized feel as Gboard by using
         // HapticFeedbackConstants.KEYBOARD_PRESS (API 27+) which the OEM tunes per device.
+        // When strength > 0, use VibrationEffect with explicit amplitude for user control.
         if (mSettingsValues.mUseModernHaptics) {
-            if (viewToPerformHapticFeedbackOn != null) {
+            final int strength = mSettingsValues.mModernHapticsStrength;
+            if (strength > 0 && mVibrator != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // Custom strength: map 1-100 to amplitude 1-255
+                final int amplitude = Math.max(1, Math.min(255, (int)(strength * 2.55f)));
+                final int duration = repeatKey ? 10 : 20;
+                mVibrator.vibrate(VibrationEffect.createOneShot(duration, amplitude));
+            } else if (viewToPerformHapticFeedbackOn != null) {
+                // Default strength (0): use system-tuned haptic constants
                 final int hapticConstant;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                    // API 27+: KEYBOARD_PRESS is specifically tuned for keyboard input
                     hapticConstant = HapticFeedbackConstants.KEYBOARD_PRESS;
                 } else {
                     hapticConstant = HapticFeedbackConstants.KEYBOARD_TAP;

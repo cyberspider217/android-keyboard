@@ -70,6 +70,7 @@ public class SettingsValues {
     public final boolean mAutoCap;
     public final boolean mVibrateOn;
     public final boolean mUseModernHaptics;
+    public final int mModernHapticsStrength; // 0-100, where 0 = device default
     public final boolean mSoundOn;
     public final boolean mKeyPreviewPopupOn;
     public final boolean mShowsVoiceInputKey;
@@ -164,6 +165,7 @@ public class SettingsValues {
         mAutoCap = prefs.getBoolean(Settings.PREF_AUTO_CAP, true);
         mVibrateOn = Settings.readVibrationEnabled(prefs, res);
         mUseModernHaptics = prefs.getBoolean(Settings.PREF_USE_MODERN_HAPTICS, true);
+        mModernHapticsStrength = prefs.getInt(Settings.PREF_MODERN_HAPTICS_STRENGTH, 0);
         mSoundOn = Settings.readKeypressSoundEnabled(prefs, res);
         mKeyPreviewPopupOn = Settings.readKeyPreviewPopupEnabled(prefs, res);
         mSlidingKeyInputPreviewEnabled = prefs.getBoolean(
