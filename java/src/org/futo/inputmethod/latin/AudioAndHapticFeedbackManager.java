@@ -18,6 +18,7 @@ package org.futo.inputmethod.latin;
 
 import android.content.Context;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Vibrator;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -112,6 +113,24 @@ public final class AudioAndHapticFeedbackManager {
         if (!mSettingsValues.mVibrateOn) {
             return;
         }
+        // Modern haptics: use the system's tuned keyboard haptics instead of raw vibration.
+        // This produces the same crisp, device-optimized feel as Gboard by using
+        // HapticFeedbackConstants.KEYBOARD_PRESS (API 27+) which the OEM tunes per device.
+        if (mSettingsValues.mUseModernHaptics) {
+            if (viewToPerformHapticFeedbackOn != null) {
+                final int hapticConstant;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    // API 27+: KEYBOARD_PRESS is specifically tuned for keyboard input
+                    hapticConstant = HapticFeedbackConstants.KEYBOARD_PRESS;
+                } else {
+                    hapticConstant = HapticFeedbackConstants.KEYBOARD_TAP;
+                }
+                viewToPerformHapticFeedbackOn.performHapticFeedback(hapticConstant,
+                        HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+            }
+            return;
+        }
+        // Legacy path: use vibrator with explicit duration in milliseconds
         if (mSettingsValues.mKeypressVibrationDuration >= 0) {
             vibrate(mSettingsValues.mKeypressVibrationDuration / (repeatKey ? 2 : 1));
             return;

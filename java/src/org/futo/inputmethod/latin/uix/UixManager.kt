@@ -8,8 +8,6 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -1529,12 +1527,10 @@ class UixManager(private val latinIME: LatinIME) {
             }
         ) { }
 
-        val v = latinIME.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator?
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            v!!.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE))
-        } else {
-            v!!.vibrate(50)
-        }
+        // Use the centralized haptic feedback manager instead of direct vibrator access
+        AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(
+            Constants.CODE_DELETE, latinIME.window?.window?.decorView
+        )
     }
 
     private fun initKeyboardLoadActions() {

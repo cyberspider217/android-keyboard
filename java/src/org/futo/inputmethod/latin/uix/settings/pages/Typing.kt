@@ -116,6 +116,7 @@ import org.futo.inputmethod.latin.uix.settings.SettingRadio
 import org.futo.inputmethod.latin.uix.settings.SettingSlider
 import org.futo.inputmethod.latin.uix.settings.SettingSliderSharedPrefsInt
 import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
+import org.futo.inputmethod.latin.uix.settings.SettingToggleSharedPrefs
 import org.futo.inputmethod.latin.uix.settings.SyncDataStoreToPreferencesFloat
 import org.futo.inputmethod.latin.uix.settings.SyncDataStoreToPreferencesInt
 import org.futo.inputmethod.latin.uix.settings.Tip
@@ -910,11 +911,32 @@ val TypingSettingsMenu = UserSettingsMenu(
             default = {booleanResource(R.bool.config_default_vibration_enabled)}
         ),
         UserSetting(
+            name = R.string.typing_settings_use_modern_haptics,
+            subtitle = R.string.typing_settings_use_modern_haptics_subtitle,
+            visibilityCheck = {
+                LocalSharedPrefsCache.current!!.currSharedPrefs.getBoolean(
+                    Settings.PREF_VIBRATE_ON,
+                    booleanResource(R.bool.config_default_vibration_enabled)
+                )
+            },
+            component = {
+                SettingToggleSharedPrefs(
+                    title = stringResource(R.string.typing_settings_use_modern_haptics),
+                    key = Settings.PREF_USE_MODERN_HAPTICS,
+                    default = true,
+                    subtitle = stringResource(R.string.typing_settings_use_modern_haptics_subtitle),
+                )
+            }
+        ),
+        UserSetting(
             name = R.string.typing_settings_vibration_strength,
             visibilityCheck = {
                 LocalSharedPrefsCache.current!!.currSharedPrefs.getBoolean(
                     Settings.PREF_VIBRATE_ON,
                     booleanResource(R.bool.config_default_vibration_enabled)
+                ) && !LocalSharedPrefsCache.current!!.currSharedPrefs.getBoolean(
+                    Settings.PREF_USE_MODERN_HAPTICS,
+                    true
                 )
             },
             component = {

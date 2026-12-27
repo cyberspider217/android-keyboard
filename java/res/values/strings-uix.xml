@@ -458,6 +458,8 @@
     <string name="typing_settings_title">Typing preferences</string>
     <string name="typing_settings_suggest_emojis">Emoji Suggestions</string>
     <string name="typing_settings_suggest_emojis_subtitle">Suggest emojis while you\'re typing</string>
+    <string name="typing_settings_use_modern_haptics">Use modern haptics</string>
+    <string name="typing_settings_use_modern_haptics_subtitle">Use system-tuned keyboard haptics instead of timed vibration (like Gboard)</string>
     <string name="typing_settings_vibration_strength">Vibration</string>
     <string name="typing_settings_vibration_strength_default">Default</string>
     <string name="typing_settings_keypress_sound_volume">Sound Volume</string>
