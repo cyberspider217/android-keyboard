@@ -28,6 +28,9 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleUnstableDebug
 
+      - name: Build release APK
+        run: ./gradlew assembleUnstableRelease
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -35,12 +38,33 @@ jobs:
           path: build/outputs/apk/unstable/debug/*.apk
           retention-days: 30
 
-      - name: Build release APK
-        run: ./gradlew assembleUnstableRelease
-
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: release-apk-${{ github.sha }}
           path: build/outputs/apk/unstable/release/*.apk
           retention-days: 30
+
+      - name: Create release
+        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="build-${SHORT_SHA}"
+          DATE=$(date -u +%Y-%m-%d)
+
+          # Find the built APKs
+          DEBUG_APK=$(find build/outputs/apk/unstable/debug -name "*.apk" | head -1)
+          RELEASE_APK=$(find build/outputs/apk/unstable/release -name "*.apk" | head -1)
+
+          # Rename for clarity
+          cp "$DEBUG_APK" "keyboard-debug-${SHORT_SHA}.apk"
+          cp "$RELEASE_APK" "keyboard-release-${SHORT_SHA}.apk"
+
+          gh release create "$TAG" \
+            --title "Build ${SHORT_SHA} (${DATE})" \
+            --notes "Automated build from commit ${GITHUB_SHA}" \
+            --latest \
+            "keyboard-debug-${SHORT_SHA}.apk#Debug APK" \
+            "keyboard-release-${SHORT_SHA}.apk#Release APK"
