@@ -1004,8 +1004,9 @@ class PersistentEmojiState : PersistentActionState {
                 }
                 } catch (_: Exception) { /* emoji_i18n resource not available */ }
 
-                if (data != null) {
-                    val translations = data.map { entry ->
+                val loadedData = data
+                if (loadedData != null) {
+                    val translations = loadedData.map { entry ->
                         val names = entry.value.jsonArray.map { it.jsonPrimitive.content }
                         entry.key to EmojiNames(names)
                     }.toMap()
