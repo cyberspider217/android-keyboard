@@ -232,14 +232,18 @@ object ModelPaths {
 
         val tgtFile = File(directory, "$BASE_MODEL_NAME.gguf")
         if(!tgtFile.isFile) {
-            context.resources.openRawResource(BASE_MODEL_RESOURCE).use { inputStream ->
-                FileOutputStream(tgtFile).use { outputStream ->
-                    var read = 0
-                    val bytes = ByteArray(1024)
-                    while (inputStream.read(bytes).also { read = it } != -1) {
-                        outputStream.write(bytes, 0, read)
+            try {
+                context.resources.openRawResource(BASE_MODEL_RESOURCE).use { inputStream ->
+                    FileOutputStream(tgtFile).use { outputStream ->
+                        var read = 0
+                        val bytes = ByteArray(1024)
+                        while (inputStream.read(bytes).also { read = it } != -1) {
+                            outputStream.write(bytes, 0, read)
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                Log.w("ModelPaths", "Base model resource not available", e)
             }
         }
     }

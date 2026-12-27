@@ -984,9 +984,10 @@ class PersistentEmojiState : PersistentActionState {
             }
 
             GlobalScope.launch(Dispatchers.IO) {
+                var data: JsonObject? = null
+                try {
                 val inputStream = GZIPInputStream(context.resources.openRawResource(R.raw.emoji_i18n))
 
-                var data: JsonObject? = null
                 BufferedReader(InputStreamReader(inputStream, StandardCharsets.UTF_8)).use { reader ->
                     while (true) {
                         val line = reader.readLine()
@@ -1001,6 +1002,7 @@ class PersistentEmojiState : PersistentActionState {
                         }
                     }
                 }
+                } catch (_: Exception) { /* emoji_i18n resource not available */ }
 
                 if (data != null) {
                     val translations = data.map { entry ->
