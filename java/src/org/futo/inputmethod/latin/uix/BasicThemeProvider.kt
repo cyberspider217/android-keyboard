@@ -35,7 +35,7 @@ import org.futo.inputmethod.latin.uix.theme.KeyBackground
 import org.futo.inputmethod.v2keyboard.Direction
 import org.futo.inputmethod.v2keyboard.KeyVisualStyle
 
-val KeyBordersSetting = SettingsKey(booleanPreferencesKey("keyBorders"), true)
+val KeyBordersSetting = SettingsKey(booleanPreferencesKey("keyBorders"), false)
 val HiddenKeysSetting = SettingsKey(booleanPreferencesKey("hiddenKeys1"), false)
 val KeyHintsSetting   = SettingsKey(booleanPreferencesKey("keyHints"), false)
 

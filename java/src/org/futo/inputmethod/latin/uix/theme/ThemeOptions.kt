@@ -71,11 +71,7 @@ fun defaultThemeOption(context: Context): ThemeOption =
     if(context.resources.getBoolean(R.bool.use_dev_styling)) {
         DevTheme
     } else {
-        if(DynamicSystemTheme.available(context)) {
-            DynamicSystemTheme
-        } else {
-            DefaultDarkScheme
-        }
+        AMOLEDDarkPurple
     }
 
 fun getThemeOption(context: Context, key: String): ThemeOption? {
