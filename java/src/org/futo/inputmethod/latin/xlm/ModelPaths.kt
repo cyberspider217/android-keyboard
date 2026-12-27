@@ -231,9 +231,18 @@ object ModelPaths {
         if(oldFile.isFile) oldFile.delete()
 
         val tgtFile = File(directory, "$BASE_MODEL_NAME.gguf")
+        // Clean up empty stub file from previous installs
+        if(tgtFile.isFile && tgtFile.length() == 0L) {
+            tgtFile.delete()
+        }
         if(!tgtFile.isFile) {
             try {
                 context.resources.openRawResource(BASE_MODEL_RESOURCE).use { inputStream ->
+                    // Skip extraction if the resource is empty (placeholder stub)
+                    if (inputStream.available() == 0) {
+                        Log.i("ModelPaths", "Base model resource is empty (stub), skipping extraction")
+                        return
+                    }
                     FileOutputStream(tgtFile).use { outputStream ->
                         var read = 0
                         val bytes = ByteArray(1024)
